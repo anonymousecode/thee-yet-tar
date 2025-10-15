@@ -19,6 +19,7 @@
 
 # production
 /build
+.movies.json
 
 # misc
 .DS_Store
