@@ -13,19 +13,19 @@ export async function GET() {
     const { default: clientPromise } = await import("@/lib/mongodb");
     const client = await clientPromise;
     const db = client.db("theeyettar");
-    const collection = db.collection("moviedb");
+    const collection = db.collection("tmdb_movies");
 
-    const randomDoc = await collection.aggregate([{ $sample: { size: 1 } }]).toArray();
-    const randomId = randomDoc[0]?._id?.toString();
+    const randomDoc = await collection.aggregate([{ $sample: { size: 20 } }]).toArray();
+    const randomIds = randomDoc.map(doc => doc.tmdb_id?.toString()).filter(Boolean);
 
-    if (!randomId) {
+    if (randomIds.length === 0) {
       return new Response(JSON.stringify({ error: "No movie found in MongoDB" }), {
         status: 404,
         headers: { "Content-Type": "application/json" },
       });
     }
 
-    return new Response(JSON.stringify({ id: randomId }), {
+    return new Response(JSON.stringify({ ids: randomIds }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
