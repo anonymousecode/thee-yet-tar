@@ -3,45 +3,56 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-export default function MovieCard({ id, youtube_url }) {
-
+export default function MovieCard({ tmdb, imdb, title }) {
   const [poster, setPoster] = useState(null);
-  const [title, setTitle] = useState(null);
 
   useEffect(() => {
-    const fetchPosters = async () => {
+    const fetchPoster = async () => {
       try {
-        const res = await fetch(`/api/tmdb/poster/${id}`);
+        // Try TMDB first
+        const res = await fetch(`/api/tmdb/poster/${tmdb}`);
         const data = await res.json();
-        
-        setTitle(data.title);
-        // If TMDB API returns just poster_path, add base URL
+
         if (data.poster_path) {
           setPoster(`https://image.tmdb.org/t/p/w500${data.poster_path}`);
-        } else {
-          setPoster(null);
+          return;
+        }
+
+        // If TMDB has no poster, use OMDB
+        if (imdb) {
+          const omdbRes = await fetch(
+            `https://www.omdbapi.com/?i=${imdb}&apikey=${process.env.NEXT_PUBLIC_OMDB_API_KEY}`
+          );
+          const omdbData = await omdbRes.json();
+          if (omdbData?.Poster && omdbData.Poster !== "N/A") {
+            setPoster(omdbData.Poster);
+          }
         }
       } catch (error) {
         console.error("Error fetching poster:", error);
       }
     };
 
-    if (id) fetchPosters();
-  }, [id]);
+    if (tmdb || imdb) fetchPoster();
+  }, [tmdb, imdb]);
 
   return (
-    <div>
-      <div className="card rounded-lg shadow-lg overflow-hidden mx-auto">
-        <Link href={{pathname : `/movies/${id}`}} >
-          {poster ? (
-            <img src={poster}  width={185} height={278} alt={title} />
-          ) : (
-            <div className="bg-gray-200 w-[185px] h-[278px] flex items-center justify-center">
-              <p className="text-gray-500 text-sm">No Image</p>
-            </div>
-          )}
-        </Link>
-      </div>
+    <div className="card rounded-lg shadow-lg overflow-hidden mx-auto hover:scale-105 transition-transform duration-300">
+      <Link href={`/movies/${tmdb}`}>
+        {poster ? (
+          <img
+            src={poster}
+            width={185}
+            height={278}
+            alt={title}
+            className="object-cover w-[185px] h-[278px]"
+          />
+        ) : (
+          <div className="bg-gray-200 w-[185px] h-[278px] flex items-center justify-center">
+            <p className="text-gray-500 text-sm text-center px-2">No Image</p>
+          </div>
+        )}
+      </Link>
     </div>
   );
 }
