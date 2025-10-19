@@ -27,8 +27,8 @@ export default function RootLayout({ children }) {
       </head>
 
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {/* <Navbar /> */}
-        <main> 
+        <Navbar />
+        <main className="pt-16 mx-3 md:mx-10 lg:mx-20 xl:mx-40"> 
         {children}
         </main>
         <Footer />

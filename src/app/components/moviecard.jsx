@@ -1,43 +1,47 @@
 "use client";
-import React, { useState } from "react";
 
-export default function MovieCard() {
-    const [id, setId] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+import { useState, useEffect } from "react";
+import Link from "next/link";
 
-    const getId = async () => {
-        try {
-            setLoading(true);
-            setError(null);
-            const res = await fetch("/api/random", { cache: "no-store" });
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                throw new Error(err.error || `Request failed with ${res.status}`);
-            }
-            const data = await res.json();
-            setId(data.id || null);
-        } catch (e) {
-            setError(e.message);
-            setId(null);
-        } finally {
-            setLoading(false);
+export default function MovieCard({ id, youtube_url }) {
+
+  const [poster, setPoster] = useState(null);
+  const [title, setTitle] = useState(null);
+
+  useEffect(() => {
+    const fetchPosters = async () => {
+      try {
+        const res = await fetch(`/api/tmdb/poster/${id}`);
+        const data = await res.json();
+        
+        setTitle(data.title);
+        // If TMDB API returns just poster_path, add base URL
+        if (data.poster_path) {
+          setPoster(`https://image.tmdb.org/t/p/w500${data.poster_path}`);
+        } else {
+          setPoster(null);
         }
+      } catch (error) {
+        console.error("Error fetching poster:", error);
+      }
     };
 
-    return (
-        <div>
-            <div className="card">
-                <h2>Random Movie ID: {id || "None"}</h2>
-                {error && (
-                    <p style={{ color: "red" }}>
-                        Error: {error}
-                    </p>
-                )}
-                <button className="btn btn-success" onClick={getId} disabled={loading}>
-                    {loading ? "Loading..." : "Get Random Movie ID"}
-                </button>
+    if (id) fetchPosters();
+  }, [id]);
+
+  return (
+    <div>
+      <div className="card rounded-lg shadow-lg overflow-hidden mx-auto">
+        <Link href={{pathname : `/movies/${id}`}} >
+          {poster ? (
+            <img src={poster}  width={185} height={278} alt={title} />
+          ) : (
+            <div className="bg-gray-200 w-[185px] h-[278px] flex items-center justify-center">
+              <p className="text-gray-500 text-sm">No Image</p>
             </div>
-        </div>
-    );
+          )}
+        </Link>
+      </div>
+    </div>
+  );
 }
