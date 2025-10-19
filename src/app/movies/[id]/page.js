@@ -1,9 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 
 export default function Page({ params }) {
 
-    const id = params.id;
+    const resolvedParams = use(params);
+    const id = resolvedParams.id;
     
     const [youtubeUrl,setYoutubeUrl] = useState(null);
 
@@ -47,11 +48,13 @@ export default function Page({ params }) {
                 width="100%"
                 height="600px"
                 frameBorder="0"
-                allow="autoplay; encrypted-media"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
               ></iframe>
             ) : (
               <p>No video available</p>
             )}
+            
         </div>
     )
 }
