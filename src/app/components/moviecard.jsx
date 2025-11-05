@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function MovieCard({ tmdb, imdb, title }) {
@@ -40,11 +41,13 @@ export default function MovieCard({ tmdb, imdb, title }) {
     <div className="card rounded-lg shadow-lg overflow-hidden mx-auto hover:scale-105 transition-transform duration-300">
       <Link href={`/movies/${tmdb}`}>
         {poster ? (
-          <img
+          <Image
             src={poster}
             width={185}
             height={278}
             alt={title}
+            placeholder="blur"
+            
             className="object-cover w-[185px] h-[278px]"
           />
         ) : (
