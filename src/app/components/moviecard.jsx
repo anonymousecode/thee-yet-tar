@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function MovieCard({ tmdb, imdb, title }) {
   const [poster, setPoster] = useState(null);
@@ -40,12 +41,15 @@ export default function MovieCard({ tmdb, imdb, title }) {
     <div className="card rounded-lg shadow-lg overflow-hidden mx-auto hover:scale-105 transition-transform duration-300">
       <Link href={`/movies/${tmdb}`}>
         {poster ? (
-          <img
+          <Image
             src={poster}
             width={185}
             height={278}
-            alt={title}
+            alt={title || "Movie poster"}
             className="object-cover w-[185px] h-[278px]"
+            loading="lazy"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
           />
         ) : (
           <div className="bg-gray-200 w-[185px] h-[278px] flex items-center justify-center">
